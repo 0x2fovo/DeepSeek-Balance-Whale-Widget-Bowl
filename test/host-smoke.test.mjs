@@ -181,23 +181,46 @@ eq('默认角色不带 builtin', roleOf('default') && roleOf('default').builtin,
   check('set=pipe 松开字节 = assets/P2.mp3', r.statusCode === 200 && Buffer.compare(r.body, readAsset('P2.mp3')) === 0)
 }
 {
+  const r = await invoke('GET', '/dsh-whale/audio-fragment?id=p1')
+  eq('无后缀路由片段 p1 200', r.statusCode, 200)
+  eq('无后缀路由片段 p1 Content-Type', r.headers && r.headers['Content-Type'], 'audio/mpeg')
+  check('无后缀路由片段 p1 字节 = assets/P1.mp3', Buffer.compare(r.body, readAsset('P1.mp3')) === 0)
+}
+{
   const r = await invoke('GET', '/dsh-whale/audio-fragment.wav?id=p1')
-  eq('片段 p1 200', r.statusCode, 200)
-  eq('片段 p1 Content-Type', r.headers && r.headers['Content-Type'], 'audio/mpeg')
-  check('片段 p1 字节 = assets/P1.mp3（预设片段映射到 pipe）', Buffer.compare(r.body, readAsset('P1.mp3')) === 0)
+  eq('兼容路由片段 p1 200', r.statusCode, 200)
+  eq('兼容路由片段 p1 Content-Type', r.headers && r.headers['Content-Type'], 'audio/mpeg')
+  check('兼容路由片段 p1 字节 = assets/P1.mp3（预设片段映射到 pipe）', Buffer.compare(r.body, readAsset('P1.mp3')) === 0)
+}
+{
+  for (const [id, file] of [['cost_a', 'cost-default.wav'], ['ask_a', 'ask-default.wav'], ['approve_a', 'approve-default.wav']]) {
+    const r = await invoke('GET', '/dsh-whale/audio-fragment?id=' + id)
+    check('内置事件音 ' + id + ' 字节 = assets/' + file, r.statusCode === 200 && Buffer.compare(r.body, readAsset(file)) === 0)
+  }
 }
 
-// —— ④ 加固 ——
+// —— ④ 加固与关于路由 ——
 {
-  const r = await invoke('PUT', '/dsh-whale/size.json', JSON.stringify({ scale: 999, vol: 5 }))
+  const r = await invoke('PUT', '/dsh-whale/size.json', JSON.stringify({ scale: 999, vol: 5, pressOn: false }))
   const body = JSON.parse(r.body.toString('utf8'))
   eq('size.json 写入被夹紧：scale', body.scale, 2.5)
   eq('size.json 写入被夹紧：vol', body.vol, 1)
+  eq('size.json 保留 pressOn=false', body.pressOn, false)
   const onDisk = JSON.parse(fs.readFileSync(path.join(TMP_HOME, '.dshw-size.json'), 'utf8'))
   eq('落盘的 scale 同样被夹紧', onDisk.scale, 2.5)
+  eq('落盘保留 pressOn=false', onDisk.pressOn, false)
   const back = JSON.parse((await invoke('GET', '/dsh-whale/size.json')).body.toString('utf8'))
   eq('读回时也被夹紧', back.scale, 2.5)
+  eq('读回保留 pressOn=false', back.pressOn, false)
   check('size.json 响应不带 CORS 通配', !(r.headers && 'Access-Control-Allow-Origin' in r.headers), JSON.stringify(r.headers))
+}
+{
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+  const r = await invoke('GET', '/dsh-whale/about.json')
+  const about = JSON.parse(r.body.toString('utf8'))
+  eq('about.json 返回成功', about.ok, true)
+  eq('about.json 包名一致', about.plugin && about.plugin.name, pkg.name)
+  eq('about.json 版本一致', about.plugin && about.plugin.version, pkg.version)
 }
 {
   const r = await invoke('GET', '/dsh-whale/roles.json', null, 'evil.example.com')

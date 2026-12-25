@@ -4,12 +4,12 @@
 
 ![DSH whale widget](assets/DSH2.png)
 
-A fixed-corner balance widget for [DeepSeek Harness](https://github.com/deepseek-ai) (DSH) — the web GUI **and the official desktop client (Electron)**. This repository integrates [MeteorNOX/DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) **v0.3.18** in full — every duplicated feature follows the upstream implementation, including upstream's official-desktop support — and adds two things on top:
+A fixed-corner balance widget for [DeepSeek Harness](https://github.com/deepseek-ai) (DSH) — the web GUI **and the official desktop client (Electron)**. This repository integrates [MeteorNOX/DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) **v0.4.3** in full — every duplicated feature follows the upstream implementation, including upstream's official-desktop support — and adds two things on top:
 
 - **Two built-in "iron-bowl" whale-girl skins**: *bowl-on-head* (`bowl`) and *bowl-in-hand* (`hold`), registered as **built-in roles** in the upstream role system. They appear in the menu's **Role** dropdown next to the default whale, cannot be deleted, can be pinned, and the pinned choice survives a restart. Existing `roles.json` files are back-filled with them automatically.
 - **A steel-pipe sound set** (`assets/P1.mp3` / `P2.mp3`) as a third built-in preset group next to *duck* and *sfx-1*: press plays the impact + early ring-out, release plays the fade-out tail. It is also selectable as the task-end / question / approval sound.
 
-Everything else — ledger accounting, customizable bubbles (click sequences, weighted A/B, modular rows), per-turn cost with real usage, balance alerts / daily budget, multi-vendor balance & quota (33 provider templates), custom characters, importable sound groups, task-end sounds, snap & flip settings, Codex local-session stats — works exactly like upstream v0.3.18. It ships as a standard DSH bundle plugin.
+Everything else — multi-ledger accounting with automatic same-day merge and corrupt-ledger self-healing, 2026+2027 holiday valley pricing, customizable bubble frames (SVG/image frames, safe areas, opaque hit-testing) and click sequences, 4-channel sound panel with up to 200% event gain and bundled default event sounds, About / self-check / update-check panel, macOS trackpad & rapid-tap rebound fixes, per-turn cost with real usage, balance alerts / daily budget, multi-vendor balance & quota (33 provider templates), custom characters, importable sound groups, snap & flip settings, Codex local-session stats — works exactly like upstream v0.4.3. It ships as a standard DSH bundle plugin.
 
 ## Install
 
