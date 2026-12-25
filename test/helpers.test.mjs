@@ -49,10 +49,12 @@ function hasNot(name, haystack, needle) {
 const wedPeak = Math.floor(Date.UTC(2026, 8, 2, 2, 0, 0) / 1000)  // 北京周三 10:00 -> 高峰
 const wedOff = Math.floor(Date.UTC(2026, 8, 2, 5, 0, 0) / 1000)   // 北京周三 13:00 -> 低谷
 const satNoon = Math.floor(Date.UTC(2026, 8, 5, 2, 0, 0) / 1000)  // 北京周六 10:00 -> 周末全天谷价
+const ny2027 = Math.floor(Date.UTC(2027, 0, 1, 2, 0, 0) / 1000)   // 北京 2027-01-01 周五 10:00 -> 元旦法定节假日全天谷价
 
 eq('工作日高峰(秒)', isPeakTime(wedPeak), true)
 eq('工作日 13:00 非高峰', isPeakTime(wedOff), false)
 eq('周末全天谷价', isPeakTime(satNoon), false)
+eq('2027 元旦法定节假日谷价', isPeakTime(ny2027), false)
 eq('高峰(毫秒)', isPeakTime(wedPeak * 1000), true)
 eq('高峰(ISO 字符串)', isPeakTime(new Date(wedPeak * 1000).toISOString()), true)
 eq('高峰(数字字符串)', isPeakTime(String(wedPeak)), true)
@@ -105,7 +107,7 @@ has('audioFragmentPath 正向白名单', src, 'if (PRESET_FRAGMENTS[m[0]]) retur
 has('bubble-img id 白名单', src, "if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error('bad image id')")
 eq('分桶时间兼容毫秒', typeof toEpochSeconds, 'function')
 
-// —— ② 桌面端（Electron）注入链路：本次同步的核心 ——
+// —— ② 桌面端（Electron）注入链路 ——
 has('订阅 webserver/index-inject', src, "root.on('webserver/index-inject'")
 has('推内联 script 行（不是 script-src）', src, "table.push({ kind: 'script', placement: 'body', text: DESKTOP_WIDGET_ROW_TEXT })")
 has('内联行吞掉 onerror（路由不在也不阻断启动）', src, 's.onerror=function(){}')
@@ -118,19 +120,27 @@ eq(
   true,
 )
 
-// —— ② 打包身份：包名 / patch id / 版本三处一致 ——
+// —— ② 打包身份：包名 / patch id / 版本 / 关于与检查更新一致 ——
 eq('包名', pkg.name, 'dsh-whale-widget-bowl')
+eq('icon 字段', pkg.icon, './icon.png')
 has('cordis.patch.yml 的 id 与包名一致', patch, 'id: dsh-whale-widget-bowl')
 has('cordis.patch.yml 的 name 与包名一致', patch, 'name: dsh-whale-widget-bowl')
+has('lib/index.js BUILD_VERSION 与 package.json 一致', src, "const BUILD_VERSION = '" + pkg.version + "'")
 has('lib/index.js 内嵌版本与 package.json 一致', src, "version: '" + pkg.version + "'")
-hasNot('lib/index.js 内嵌版本没有残留上游版本号', src, "version: '0.3.")
+hasNot('lib/index.js 内嵌版本没有残留上游 0.3.x 版本号', src, "version: '0.3.")
+hasNot('lib/index.js 内嵌版本没有残留上游 0.4.x 版本号', src, "version: '0.4.")
+has('aboutPayload 上报本仓库包名', src, "name: 'dsh-whale-widget-bowl'")
+has('检查更新指向本仓库包名', src, 'https://registry.npmjs.org/dsh-whale-widget-bowl/latest')
+has('前端关于面板仓库链接指向本仓库', widget, 'https://github.com/0x2fovo/DeepSeek-Balance-Whale-Widget-Bowl')
 eq('npm test 脚本存在', typeof pkg.scripts?.test, 'string')
 
 // —— ② 随包资源齐不齐（缺了会静默降级成没图/没声）——
 for (const f of [
+  'icon.png',
   'assets/DSniang1.png', 'assets/DSniang-bowl.png', 'assets/DSniang-hold.png',
   'assets/P1.mp3', 'assets/P2.mp3', 'assets/Ya1.mp3', 'assets/Ya2.mp3', 'assets/D1.mp3', 'assets/D2.mp3',
   'assets/whale-widget.js', 'assets/minecraft-exp-orb.wav', 'assets/task-end-a.wav',
+  'assets/cost-default.wav', 'assets/ask-default.wav', 'assets/approve-default.wav',
   'lib/index.js', 'lib/accounting.mjs', 'cordis.patch.yml',
 ]) {
   eq('随包文件存在 ' + f, exists(f), true)
